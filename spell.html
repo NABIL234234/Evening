@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#070b1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Ритуал перед сном</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;background:#070b1f;overflow:hidden;font-family:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;color:#e9ecff}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 26px calc(28px + env(safe-area-inset-bottom));opacity:0;pointer-events:none;transition:opacity 1.1s ease}
+.scr.on{opacity:1;pointer-events:auto}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-style:italic;font-size:clamp(34px,9vw,52px);line-height:1.1;margin-bottom:14px;text-shadow:0 0 24px rgba(160,170,255,.55)}
+.sub{color:#aab1e6;font-size:16px;line-height:1.5;max-width:340px}
+.sub b{color:#fff}
+.btn{margin-top:34px;padding:16px 38px;border-radius:999px;border:1.5px solid rgba(190,200,255,.7);background:rgba(120,130,255,.14);color:#fff;font-size:17px;letter-spacing:.04em;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 0 30px rgba(120,130,255,.35);cursor:pointer;animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 48px rgba(150,160,255,.7);transform:scale(1.03)}}
+.small{margin-top:18px;font-size:12px;color:#7f87c4}
+/* луна */
+#moonWrap{position:relative;width:min(58vw,240px);aspect-ratio:1;margin:26px 0 22px;touch-action:none}
+#moon{position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fffdf0,#f5eec8 45%,#d9d0a0 100%);box-shadow:0 0 24px 4px rgba(255,248,200,.45);transition:transform .15s}
+#glow{position:absolute;inset:-70%;border-radius:50%;background:radial-gradient(circle,rgba(255,248,205,.55) 0%,rgba(170,180,255,.2) 28%,rgba(120,130,255,0) 62%);opacity:.6;pointer-events:none}
+#moon::before,#moon::after{content:"";position:absolute;border-radius:50%;background:rgba(150,140,100,.18)}
+#moon::before{width:22%;height:22%;left:56%;top:22%}
+#moon::after{width:14%;height:14%;left:26%;top:58%}
+#ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#ring circle{fill:none;stroke-width:3;stroke-linecap:round}
+#ring .bg{stroke:rgba(190,200,255,.18)}
+#ring .fg{stroke:#fff;stroke-dasharray:289;stroke-dashoffset:289;filter:drop-shadow(0 0 6px #aab4ff)}
+#hint{min-height:48px;color:#c5caf5;font-size:16px;max-width:320px}
+/* строки заклинания */
+#lines{width:100%;max-width:360px;min-height:260px;display:flex;flex-direction:column;gap:18px;justify-content:center}
+.ln{opacity:0;transform:translateY(10px);transition:opacity 1.2s ease,transform 1.2s ease;font-size:19px;line-height:1.45;color:#e9ecff}
+.ln.on{opacity:1;transform:none}
+.ln.spell{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:23px;color:#fff;text-shadow:0 0 18px rgba(170,180,255,.8)}
+.ln.joke{font-size:14px;color:#9aa2db}
+#breath{width:90px;height:90px;border-radius:50%;margin:0 auto 6px;background:radial-gradient(circle,rgba(190,200,255,.9),rgba(120,130,255,.15) 70%);animation:br 6s ease-in-out infinite}
+@keyframes br{0%,100%{transform:scale(.55);opacity:.5}50%{transform:scale(1.15);opacity:1}}
+/* чек */
+.ticket{width:100%;max-width:340px;background:#f4f1e6;color:#2a2a2a;border-radius:6px;padding:22px 20px 18px;font-family:"Courier New",ui-monospace,monospace;font-size:14px;text-align:left;box-shadow:0 0 60px rgba(150,160,255,.35);transform:translateY(24px) rotate(-1.2deg);transition:transform 1.2s cubic-bezier(.2,.9,.3,1.2)}
+.scr.on .ticket{transform:rotate(-1.2deg)}
+.ticket h3{text-align:center;font-size:16px;letter-spacing:.14em;margin-bottom:4px}
+.ticket .ok{text-align:center;color:#1d8a4b;font-weight:700;margin-bottom:12px}
+.ticket hr{border:none;border-top:1.5px dashed #9c978a;margin:10px 0}
+.ticket .row{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.ticket .row span:first-child{color:#6b665a}
+.ticket .row span:last-child{text-align:right;font-weight:700}
+.ticket .fine{font-size:11px;color:#7b766a;margin-top:6px;line-height:1.4}
+/* финал */
+#end{pointer-events:none}
+#end h1{font-size:clamp(40px,11vw,64px)}
+#end .sub{margin-top:6px}
+#veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 9s ease 6s}
+#veil.on{opacity:.55}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="scr on" id="s1">
+  <h1>Ритуал перед сном</h1>
+  <p class="sub">Только для <b>Мээрим</b>. Занимает одну минуту.<br>Понадобятся: телефон, одеяло и немного веры в чудеса.</p>
+  <button class="btn" id="go">Начать</button>
+  <p class="small">Лучше с включённым звуком в голове</p>
+</div>
+
+<div class="scr" id="s2">
+  <h1 style="font-size:30px">Шаг 1</h1>
+  <p class="sub">Положи палец на луну и <b>не отпускай</b>, пока не наберётся сила.</p>
+  <div id="moonWrap">
+    <svg id="ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="fg" cx="50" cy="50" r="46"/></svg>
+    <div id="glow"></div>
+    <div id="moon"></div>
+  </div>
+  <p id="hint">Держи…</p>
+</div>
+
+<div class="scr" id="s3">
+  <div id="breath"></div>
+  <div id="lines"></div>
+</div>
+
+<div class="scr" id="s4">
+  <div class="ticket">
+    <h3>СОННЫЙ ЗАКАЗ № 0001</h3>
+    <div class="ok">✔ ПРИНЯТ</div>
+    <hr>
+    <div class="row"><span>Товар</span><span>Набиль ×1</span></div>
+    <div class="row"><span>Формат</span><span>во сне</span></div>
+    <div class="row"><span>Доставка</span><span>02:00–04:00</span></div>
+    <div class="row"><span>Оплата</span><span>поцелуй утром</span></div>
+    <div class="row"><span>Возврат</span><span>не предусмотрен</span></div>
+    <hr>
+    <div class="row"><span>Шанс успеха</span><span>97,3%</span></div>
+    <div class="fine">Оставшиеся 2,7% — если ты уснёшь раньше, чем курьер найдёт тапочки. Жалобы принимаются утром, лично.</div>
+  </div>
+  <button class="btn" id="fin" style="margin-top:30px">Спокойной ночи ❤</button>
+</div>
+
+<div class="scr" id="end">
+  <h1>Таттуу түш,<br>Мээрим</h1>
+  <p class="sub">Увидимся во сне ✨</p>
+</div>
+<div id="veil"></div>
+
+<script>
+const FAST = /fast/.test(location.search);
+const sleep = (ms) => new Promise((r) => setTimeout(r, FAST ? ms * 0.12 : ms));
+const $ = (id) => document.getElementById(id);
+const cv = $("c"), cx = cv.getContext("2d");
+let W, H, DPR;
+function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+resize(); addEventListener("resize", resize);
+
+/* ---- звёзды ---- */
+const N = 190, stars = [];
+for (let i = 0; i < N; i++) stars.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.5 + 0.4, tw: Math.random() * 6.28, sp: 0.6 + Math.random() * 1.8, dx: (Math.random() - 0.5) * 0.004, px: 0, py: 0, tx: null, ty: null });
+stars.forEach((s) => { s.px = s.x * innerWidth; s.py = s.y * innerHeight; });
+let mode = "sky", pull = 0, heartT = 0, moonX = 0.5, moonY = 0.5;
+const shoots = [];
+function heartPoints(n) {
+  const pts = []; const sc = Math.min(W, H * 0.8) / 36;
+  for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; pts.push([W / 2 + 16 * Math.pow(Math.sin(t), 3) * sc, H * 0.36 - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * sc]); }
+  return pts;
+}
+function toHeart() { const hp = heartPoints(stars.length); stars.forEach((s, i) => { s.tx = hp[i][0]; s.ty = hp[i][1]; }); mode = "heart"; }
+let last = performance.now(), tAcc = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; tAcc += dt;
+  cx.clearRect(0, 0, W, H);
+  const g = cx.createRadialGradient(W / 2, H * 0.3, 0, W / 2, H * 0.3, Math.max(W, H));
+  g.addColorStop(0, "#1a2260"); g.addColorStop(0.55, "#0b1033"); g.addColorStop(1, "#05071a");
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  const mx = W * moonX, my = H * moonY;
+  for (const s of stars) {
+    s.x += s.dx * dt; if (s.x < 0) s.x += 1; if (s.x > 1) s.x -= 1;
+    let bx = s.x * W, by = s.y * H, x, y;
+    if (mode === "heart" && s.tx !== null) { heartT = Math.min(1, heartT + dt * 0.35); const e = 1 - Math.pow(1 - heartT, 3); s.px = bx + (s.tx - bx) * e; s.py = by + (s.ty - by) * e; x = s.px + Math.sin(tAcc * 1.5 + s.tw) * 1.5 * e; y = s.py + Math.cos(tAcc * 1.3 + s.tw) * 1.5 * e; }
+    else { x = bx + (mx - bx) * pull * 0.45; y = by + (my - by) * pull * 0.45; }
+    const a = 0.45 + 0.55 * Math.abs(Math.sin(tAcc * s.sp + s.tw));
+    cx.beginPath(); cx.fillStyle = `rgba(235,238,255,${a})`; cx.arc(x, y, s.r * (mode === "heart" ? 1.3 : 1), 0, 6.283); cx.fill();
+    if (s.r > 1.3) { cx.fillStyle = `rgba(190,200,255,${a * 0.18})`; cx.beginPath(); cx.arc(x, y, s.r * 4, 0, 6.283); cx.fill(); }
+  }
+  if (Math.random() < dt * 0.35) shoots.push({ x: Math.random() * W * 0.8 + W * 0.2, y: Math.random() * H * 0.4, vx: -(260 + Math.random() * 200), vy: 120 + Math.random() * 90, life: 1 });
+  for (let i = shoots.length - 1; i >= 0; i--) { const s = shoots[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt * 1.1; if (s.life <= 0) { shoots.splice(i, 1); continue; }
+    const gr = cx.createLinearGradient(s.x, s.y, s.x - s.vx * 0.22, s.y - s.vy * 0.22); gr.addColorStop(0, `rgba(255,255,255,${s.life})`); gr.addColorStop(1, "rgba(255,255,255,0)");
+    cx.strokeStyle = gr; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(s.x, s.y); cx.lineTo(s.x - s.vx * 0.22, s.y - s.vy * 0.22); cx.stroke(); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---- экраны ---- */
+const show = (id) => { document.querySelectorAll(".scr").forEach((e) => e.classList.remove("on")); $(id).classList.add("on"); };
+const buzz = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+$("go").addEventListener("click", () => { buzz(20); show("s2"); updateMoon(); });
+
+/* удержание луны */
+let holding = false, prog = 0, done2 = false;
+const fg = $("fg"), moon = $("moon"), glow = $("glow"), hint = $("hint");
+function updateMoon() { const r = $("moonWrap").getBoundingClientRect(); moonX = (r.left + r.width / 2) / innerWidth; moonY = (r.top + r.height / 2) / innerHeight; }
+const down = (e) => { e.preventDefault(); holding = true; moon.style.transform = "scale(1.06)"; hint.textContent = "Копится сила…"; };
+const up = () => { if (done2) return; holding = false; moon.style.transform = ""; if (prog > 0.05) hint.textContent = ["Не отпускай! Сон не загружается.", "Ещё раз! Луна обиделась.", "Держи крепче, она щекотки боится."][Math.floor(Math.random() * 3)]; };
+$("moonWrap").addEventListener("pointerdown", down); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+let lastT = performance.now();
+(function tick(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (!done2 && $("s2").classList.contains("on")) {
+    prog = Math.max(0, Math.min(1, prog + (holding ? dt / (FAST ? 0.5 : 3) : -dt * 0.8)));
+    fg.style.strokeDashoffset = 289 * (1 - prog); pull = prog;
+    glow.style.opacity = 0.6 + prog * 0.4; glow.style.transform = `scale(${1 + prog * 0.45})`;
+    if (holding && prog > 0.2 && Math.random() < dt * 4) buzz(8);
+    if (prog >= 1) { done2 = true; holding = false; buzz([40, 60, 80]); hint.textContent = "Готово!"; setTimeout(() => { pull = 0; runSpell(); }, FAST ? 100 : 700); }
+  }
+  requestAnimationFrame(tick);
+})(performance.now());
+
+/* заклинание */
+async function runSpell() {
+  show("s3"); const box = $("lines");
+  const lines = [
+    ["", "Закрой глаза. Ну… сначала дочитай. 😌", 3200],
+    ["", "Глубокий вдох на четыре счёта.\nИ медленный выдох.", 5200],
+    ["", "Теперь представь Талас, лёгкий снег\nи кого-то, кто идёт к тебе по площади.", 5200],
+    ["spell", "«Ай-ай, луна, ай-ай, звёзды —\nпусть мне приснится Набиль.\nИ чтобы без ужастиков».", 6500],
+    ["joke", "Заклинание проверено на одном человеке (на мне).", 3600],
+  ];
+  for (const [cls, txt, ms] of lines) {
+    const d = document.createElement("div"); d.className = "ln " + cls; d.style.whiteSpace = "pre-line"; d.textContent = txt; box.appendChild(d);
+    await sleep(80); d.classList.add("on"); buzz(12); await sleep(ms);
+  }
+  await sleep(600); $("s3").classList.remove("on"); await sleep(1400); show("s4");
+}
+$("fin").addEventListener("click", async () => {
+  buzz([30, 50, 30]); show("end"); toHeart(); await sleep(2500); $("veil").classList.add("on");
+});
+</script>
+</body>
+</html>
